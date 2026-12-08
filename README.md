@@ -79,14 +79,17 @@ The tests run a real process over a local socket, on Linux.
 
 ## Workflow
 
-`dev` is the default branch. Work branches from it as `feat/<issue>` or
-`fix/<issue>` and merges back through a pull request. `main` only takes release
-merges from `dev`. A `hotfix/<issue>` branches from `main` and merges into both.
+`main` is the default and only long-lived branch. Work branches from it as
+`feat/<issue>` or `fix/<issue>` and returns through a pull request.
 
-Both branches require a pull request and a passing `gate` check. Neither can be
-deleted or force-pushed, and pull requests merge with a merge commit. Repository
-admins can bypass these rules to cut a release. Once a `v*` tag is pushed, only
-an admin can move or delete it.
+`main` requires a pull request and a passing `gate` check. It cannot be deleted
+or force-pushed, and pull requests squash merge, so the pull request title is the
+commit. Repository admins can bypass these rules to cut a release. Once a `v*` tag
+is pushed, only an admin can move or delete it.
+
+A dependency pin names a release version, or a commit on the dependency's `main`
+when no release carries the change yet. Never a branch, and never a commit that
+lives only on a feature branch, since squash merges leave those unreachable.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), with
 the issue number as the scope: `fix(#12): reject a negative length`.
@@ -103,33 +106,40 @@ Issues are labeled on independent axes:
 
 ## CI
 
-`.github/workflows/ci.yml` runs the org's shared `mach-lib.yml` on pull
-requests. A pull request into `dev` builds and tests on `x86_64-linux`, checks
-formatting, builds the example and cross-builds every manifest target in
-release. A pull request into `main` also runs `aarch64-linux`,
-`x86_64-windows`, `aarch64-darwin` and `x86_64-darwin`, and an `aarch64-linux`
-runner without FEAT_DIT runs the tests under `qemu-aarch64 -cpu max`. To run
-every leg on any branch, use `gh workflow run CI --ref <branch> -f heavy=all`.
+`.github/workflows/ci.yml` runs on pull requests, on Linux. It checks formatting,
+builds every artifact for every target in `mach.toml`, and runs the unit tests of
+the targets the runner can execute. Targets no runner executes, such as riscv, are
+built, never tested. Nothing runs under emulation.
 
-The last job, `gate`, is the check the branch rules require. It fails if any
-other job failed.
+To test on other hosts before merging, such as a darwin-specific change, dispatch
+it on the branch: `gh workflow run CI --ref <branch> -f runners='["macos-15"]'`.
+A project whose primary host is not Linux changes the default runner list in the
+`test` job's matrix.
 
-The compiler version is `mach-version` in `ci.yml`. Change it together with the
-`mach` range in `mach.toml`.
+CI checks that the project builds and its unit tests pass. Integration, load or
+demo suites are not CI jobs. Run them locally.
+
+`gate` is the check the branch rules require. It fails if any job it needs
+failed or was cancelled.
+
+The compiler version is `MACH_VERSION`, an exact release, in `ci.yml` and
+`cd.yml`. Change it together with the `mach` range in `mach.toml`.
 
 ## Releases
 
-1. Set `version` in `mach.toml`, add its `## [X.Y.Z]` section to `CHANGELOG.md`
-   and merge that into `dev`.
-2. Merge `dev` into `main` through a pull request, which runs every leg.
-3. Tag `main` and push the tag: `git tag -a vX.Y.Z -m "graft X.Y.Z" && git push origin vX.Y.Z`.
+1. Set `version` in `mach.toml`, add its `## [X.Y.Z]` section to `CHANGELOG.md`,
+   and merge that into `main` as `chore(release): X.Y.Z`.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
-`.github/workflows/cd.yml` calls the org's shared `mach-release.yml`, which
-checks that the tag matches the manifest version and has a CHANGELOG section,
-runs every CI leg, and publishes a GitHub release with that section as its
-notes. A tag with a prerelease part, such as `v1.0.0-rc.1`, is published as a
-prerelease. A dispatch of `Release` rehearses the same path under a throwaway
-tag.
+`.github/workflows/cd.yml` checks that the tag is on `main` and matches the manifest version,
+runs CI in the release profile on every host the project ships to (the
+`runners` list in `cd.yml`, trimmed to the targets it declares), cross-builds
+every artifact for every target in release, and publishes a GitHub release. Each artifact is packaged per target
+(`.zip` for Windows, `.tar.gz` elsewhere) with `SHA256SUMS`. Names and paths come
+from `mach build --plan`, so a new target or artifact needs no workflow change.
+The notes are the version's `CHANGELOG.md` section, or generated from merged pull
+requests when there is none. A tag with a prerelease part, such as `v1.0.0-rc.1`,
+is published as a prerelease.
 
 ## License
 
