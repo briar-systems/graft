@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - 2026-12-11
+
+### Dependencies
+
+- **Breaking.** hedge `^0.20.0` (v0.20.0), laurel `^0.24.2` (v0.24.2), mach-http `^0.26.2` (v0.26.2) and mach-std `^10.9.0` (v10.9.1), with mach-tls v0.19.2 and mach-quic v0.29.0. The example follows. Resolution is flat, so applications on graft move to these with it.
+- The compiler range is `^8`, and dependencies are pinned in `mach.toml`. Gitlinks and `.gitmodules` are removed and `/dep/` and `example/dep/` are ignored (briar-systems/mach#5311).
+
 ## [0.5.0] - 2026-11-24
 
 ### Dependencies
