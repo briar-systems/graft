@@ -1,5 +1,4 @@
 out/
-# a subproject's git dependencies are pinned by committed gitlinks, and only
-# its path copy of graft stays out
-example/dep/graft/
+/dep/
+example/dep/
 example/out/
