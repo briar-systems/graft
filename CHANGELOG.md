@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0] - 2026-12-23
+
+### Dependencies
+
+- **Breaking.** mach-std `^11.0.0`, hedge `^0.23.0`, laurel `^0.25.0` and mach-http `^0.27.0`, with mach-tls 0.20.0 and mach-quic 0.30.0. The example follows. Resolution is flat, so applications on graft move to these with it. Building needs mach 8.23.0 or later.
+
 ## [0.6.0] - 2026-12-11
 
 ### Dependencies
