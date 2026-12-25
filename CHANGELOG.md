@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.11.0] - 2026-12-25
+
+### Dependencies
+
+- **Breaking.** hedge `^0.34.0`, laurel `^0.28.0`, mach-http `^0.33.0` and mach-std `^11.12.0`, with mach-fetch 0.6.1, mach-tls 0.21.3 and mach-acme 0.22.0. The example follows. Resolution is flat, so applications on graft move to these with it. mach-fetch 0.6.1 resumes TLS with the tickets a peer gave out.
+
 ## [0.10.0] - 2026-12-25
 
 ### Dependencies
