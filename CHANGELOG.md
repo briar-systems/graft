@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.0] - 2026-12-25
+
+### Dependencies
+
+- **Breaking.** hedge `^0.32.0`, laurel `^0.27.0`, mach-http `^0.32.1` and mach-std `^11.11.0`, with mach-fetch 0.4.1 and mach-acme 0.21.0. The example follows. Resolution is flat, so applications on graft move to these with it. hedge's host contract is version 2.0: an application that sends requests imports `fetch.client` from mach-fetch where it imported `hedge.outbound`.
+
 ## [0.8.0] - 2026-12-24
 
 ### Dependencies

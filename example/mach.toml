@@ -44,21 +44,21 @@ path = "../"
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^11.8.0"
-pin = "f7ca0f211bafec3f30bd17209c929216c1ccf1f5"
+version = "^11.11.0"
+pin = "f1a4432b66bdd812737f5223047fd68b4995ae7f"
 
 [dep.laurel]
 git = "https://github.com/briar-systems/laurel"
-version = "^0.26.0"
-pin = "474bed6a63b42bac69f3d45211dd7b00a673da45"
+version = "^0.27.0"
+pin = "54d41b88e88f504b77138b3b2c5c4ce4f38285fd"
 
 [dep.http]
 git = "https://github.com/briar-systems/mach-http"
-version = "^0.30.3"
-pin = "61dd602b22a995b3bd723a6bb855bce07ba45741"
+version = "^0.32.1"
+pin = "05464554f0c3b013a3b17e44f3770e30cdd55968"
 
 [dep.hedge]
-pin = "4777cb68c5393e2de1cc211a81453988b4de3808"
+pin = "774a0c66c58f52bf769e7b2eb3c6ff4b0053b862"
 
 [dep.crypto]
 pin = "41af92f7c667675b6a9b33ef8a89f98260bcf232"
@@ -73,7 +73,7 @@ pin = "6a580fb333356fd5dffef4315825272b58aff6d9"
 pin = "a2eec485efb316f1b9757459f9f6e15f7916fa40"
 
 [dep.acme]
-pin = "c12eea59898ae6f4198e3e7233d7f213e8d70d06"
+pin = "7e54e622cae7f9be295bfd0e334e6b0e14cfe864"
 
 [dep.pki]
 pin = "6117a5b39808402d57b71076533798c2bae0281d"
@@ -83,3 +83,6 @@ pin = "d87fa232990220ab5e2e53bee523dcf8f2b30d1c"
 
 [dep.json]
 pin = "06c6205c680a0edf0b1515aef97b3260d2f4ac62"
+
+[dep.fetch]
+pin = "21bd46b781ed3f87ca940109a0c362315f912414"

@@ -145,7 +145,7 @@ fun status_for(outcome: middleware.Outcome) exchange.ServiceStatus {
 fun settle(state: *RequestState, active: *call.Call) exchange.ServiceStatus {
     if (state.outcome.status == middleware.EXECUTION_PENDING) {
         var deadline_ns: u64 = 0;
-        if (state.has_deadline) { deadline_ns = clock.to_ns(state.deadline); }
+        if (state.has_deadline) { deadline_ns = time.instant_to_nsec(state.deadline); }
         ret call.park(active, call.WAIT_BODY, deadline_ns);
     }
     val bound:  *exchange.Exchange     = active.exchange;
