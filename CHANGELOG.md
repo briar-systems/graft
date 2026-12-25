@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.0] - 2026-12-25
+
+### Dependencies
+
+- **Breaking.** hedge `^0.33.0` and mach-http `^0.32.4`, with mach-fetch 0.5.0, mach-tls 0.21.1 and mach-quic 0.34.1. The example follows. Resolution is flat, so applications on graft move to these with it. mach-fetch 0.5 speaks HTTP/2 and HTTP/3 and changes parts of its API, which its changelog lists.
+
 ## [0.9.0] - 2026-12-25
 
 ### Dependencies
