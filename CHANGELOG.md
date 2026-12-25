@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-24
+
+### Dependencies
+
+- **Breaking.** hedge `^0.30.0`, laurel `^0.26.0`, mach-http `^0.30.3` and mach-std `^11.8.0`, with mach-tls 0.21.0, mach-quic 0.34.0 and mach-acme 0.20.0. The example follows. Resolution is flat, so applications on graft move to these with it. hedge now writes its log to standard output, and `telemetry.log_stream = "stderr"` keeps it where it was.
+
 ## [0.7.0] - 2026-12-23
 
 ### Dependencies
