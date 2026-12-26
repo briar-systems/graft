@@ -53,8 +53,8 @@ rec RequestState {
     providers: *providers.Providers;
     route:     view.View;
     started:   time.Instant;
-    # the earlier of the exchange's deadline and the application's handler
-    # deadline, absolute monotonic. laurel narrows it and the host enforces it
+    # the application's handler deadline, absolute monotonic, when it has one. how
+    # long a request may stand still is hedge's to say, which times the scope out
     deadline:     time.Instant;
     has_deadline: bool;
     bound:        bool;
