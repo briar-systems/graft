@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.0] - 2026-12-26
+
+### Changed
+
+- How long a request may take follows hedge 0.36: its time starts again whenever some of it moves, so a long upload or download is no longer cut after `request_ms`. An application's own handler deadline holds as before.
+
+### Dependencies
+
+- **Breaking.** hedge `^0.36.0`, laurel `^0.30.0`, mach-http `^0.35.0` and mach-std `^11.15.0`, with mach-fetch 0.9.0, mach-crypto 0.31.5, mach-tls 0.21.4, mach-quic 0.35.1 and mach-acme 0.25.1. mach-fetch now needs mach-deflate and mach-zstd, so the root manifest pins both. The example follows. Resolution is flat, so applications on graft move to these with it.
+
 ## [0.11.0] - 2026-12-25
 
 ### Dependencies

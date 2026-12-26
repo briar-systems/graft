@@ -179,11 +179,11 @@ fun report_diagnostics(process: *Process) {
         val item: *schema.Diagnostic = ?process.diagnostics.items[i];
         print.eprint(process.options.label);
         print.eprint(": ");
-        print.eprint(schema.text(?item.source));
+        print.eprint(schema.excerpt(?item.source));
         print.eprint(": ");
-        print.eprint(schema.text(?item.path));
+        print.eprint(schema.excerpt(?item.path));
         print.eprint(": ");
-        print.eprintln(schema.text(?item.message));
+        print.eprintln(schema.excerpt(?item.message));
         i = i + 1;
     }
     if (process.diagnostics.truncated) {
