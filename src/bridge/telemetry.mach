@@ -98,8 +98,7 @@ fun value_of(terms: *Terms, i: usize) str {
 }
 
 fun metric(bridge: *Telemetry, kind: observe.Kind, terms: *Terms, output: *observe.Metric) bool {
-    if (terms.count > observe.MAX_LABELS) { ret false; }
-    var labels: [observe.MAX_LABELS]observe.Label;
+    var labels: [observability.MAX_LABELS]observe.Label;
     var i:      usize = 0;
     for (i < terms.count) {
         labels[i] = observe.Label{key: key_of(terms, i), value: value_of(terms, i)};
@@ -110,8 +109,8 @@ fun metric(bridge: *Telemetry, kind: observe.Kind, terms: *Terms, output: *obser
 }
 
 fun event(bridge: *Telemetry, value: i64, terms: *Terms) {
-    if (terms.count + 1 > observe.MAX_LOG_FIELDS) { ret; }
-    var fields: [observe.MAX_LOG_FIELDS]record.Field;
+    # the labels, and the signal's value
+    var fields: [observability.MAX_LABELS + 1]record.Field;
     var i:      usize = 0;
     for (i < terms.count) {
         fields[i] = record.field_string(key_of(terms, i), value_of(terms, i));

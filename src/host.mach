@@ -8,12 +8,13 @@
 # the supervisor itself.
 #
 # graft imports only the hedge items hedge's `doc/HOSTING.md` names as the host
-# contract, version 1.7.
+# contract, version 4.0.
 
 use graft.bridge.lifecycle;
 use graft.bridge.providers;
 use graft.bridge.request;
 use hedge.composition;
+use hedge.config.file;
 use hedge.config.loader;
 use hedge.config.schema;
 use hedge.connection;
@@ -27,29 +28,21 @@ use http.core.message;
 use laurel.app;
 use laurel.provider;
 use std.allocator;
-use std.allocator.fixed;
 use std.allocator.page;
-use std.filesystem;
 use std.print;
-use std.process.env;
 use std.types.bool.bool;
 use std.types.bool.false;
 use std.types.bool.true;
 use std.types.error.err;
-use std.types.option.opt;
 use std.types.result.res;
 use std.types.size.usize;
 use std.types.string.str;
-use std.types.view;
 
 pub val EXIT_OK:      i64 = 0;
 pub val EXIT_RUNTIME: i64 = 70;
 # the drain deadline passed with exchanges or a hosted drain still running
 pub val EXIT_DRAIN_INCOMPLETE: i64 = 75;
 pub val EXIT_CONFIG:           i64 = 78;
-
-# the arena each of the two configuration generation slots is built in
-pub val CONFIG_ARENA_BYTES: usize = 1048576;
 
 # register an assembled laurel application under `name`, with the request
 # bridge as its handler and the lifecycle bridge as its lifecycle. hedge's
@@ -112,7 +105,7 @@ pub rec Options {
     name: str;
     # the prefix of every line the process prints
     label: str;
-    # answers the configuration's `${ENV:NAME}` references
+    # answers the configuration's `${ENV:NAME}` references, and reads the files it includes
     resolver:     loader.Resolver;
     capabilities: loader.Capabilities;
     # hedge's own process options. `applications` is graft's. `tasks` is the
@@ -123,23 +116,14 @@ pub rec Options {
     signals: bool;
 }
 
-# the value's length, or -1 when the variable is unset or cannot be read
-fun resolve_environment(context: ptr, name: str, output: *u8, capacity: usize) i64 {
-    val got: res[opt[usize], env.EnvError] = env.get(name, output, capacity);
-    if (sel got.err)     { ret -1; }
-    if (sel got.ok.none) { ret -1; }
-    ret got.ok.some::i64;
-}
-
-# the options `run` uses: the process environment for references, the
-# capabilities of hedge's own executable, and signals taken
+# the options `run` uses: the process environment for references, includes beside the file
+# that names them, the capabilities of hedge's own executable, and signals taken
 pub fun options(path: str, name: str) Options {
     ret Options{
-        path:     path,
-        name:     name,
-        label:    "graft",
-        resolver: loader.Resolver{context: nil, include: (0::usize)::loader.ResolveFun,
-            environment: resolve_environment},
+        path:         path,
+        name:         name,
+        label:        "graft",
+        resolver:     file.resolver(),
         capabilities: loader.Capabilities{quic: true, local_transport: true,
             environment_secrets: true, file_secrets: true, os_secrets: false,
             application_secrets: false},
@@ -158,8 +142,6 @@ pub rec Process {
     slots:       [1]service.Application;
     registry:    service.Applications;
     generations: [2]generation.Generation;
-    allocators:  [2]allocator.Allocator;
-    states:      [2]fixed.FixedState;
     diagnostics: schema.Diagnostics;
     composed:    composition.Runtime;
     supervising: supervisor.Supervisor;
@@ -200,27 +182,22 @@ fun say(process: *Process, message: str) {
 
 # seal the configuration file into generation slot `target` under `id`, or nil
 fun seal(process: *Process, target: usize, id: u64) *generation.Generation {
-    val loaded: res[str, filesystem.FsError] = filesystem.read_string(process.heap,
-        process.options.path);
-    if (sel loaded.err) {
+    val candidate: *generation.Generation = ?process.generations[target];
+    val read:      file.Status            = file.read(process.heap, process.options.path,
+        ?process.options.resolver, process.options.capabilities, candidate, id,
+        ?process.diagnostics);
+    if (read == file.UNREADABLE) {
         print.eprint(process.options.label);
         print.eprint(": cannot read configuration ");
         print.eprintln(process.options.path);
         ret nil;
     }
-    val candidate: *generation.Generation = ?process.generations[target];
-    fixed.reset(?process.states[target]);
-    schema.reset_diagnostics(?process.diagnostics);
-    if (!generation.make_candidate(candidate, id)) { ret nil; }
-    if (!loader.build(?candidate.graph, ?process.diagnostics, ?process.allocators[target],
-        process.options.path, loaded.ok, ?process.options.resolver,
-        process.options.capabilities)) {
+    if (read == file.INVALID) {
         report_diagnostics(process);
         say(process, "the configuration is not valid");
         ret nil;
     }
-    if (!generation.seal(candidate, ?process.diagnostics, nil,
-        (0::usize)::generation.ConstructFun)) {
+    if (read != file.OK) {
         report_diagnostics(process);
         say(process, "the configuration generation did not seal");
         ret nil;
@@ -265,12 +242,6 @@ pub fun start(process: *Process, heap: *allocator.Allocator, options: Options,
         || application.assemble::usize == 0 || application.release::usize == 0) {
         ret refuse(process, EXIT_RUNTIME, "the process options are incomplete");
     }
-    val arena: res[*u8, allocator.Error] = allocator.allocate[u8](heap,
-        CONFIG_ARENA_BYTES * 2);
-    if (sel arena.err) { ret refuse(process, EXIT_RUNTIME, "startup allocation failed"); }
-    fixed.make(?process.allocators[0], ?process.states[0], arena.ok, CONFIG_ARENA_BYTES);
-    fixed.make(?process.allocators[1], ?process.states[1], ?arena.ok[CONFIG_ARENA_BYTES],
-        CONFIG_ARENA_BYTES);
     val candidate: *generation.Generation = seal(process, 0, 1);
     if (candidate == nil) { ret refuse(process, EXIT_CONFIG, nil); }
 
