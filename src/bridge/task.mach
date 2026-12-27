@@ -376,14 +376,11 @@ fun discard_task(context: ptr, run: *task.Run, pending: *task.Draft) task.Status
     ret status(discarded);
 }
 
-fun copy_error(output: *task.Report, report: *hedge_task.Report) {
-    val error: view.View = hedge_task.report_error(report);
-    var i:     usize     = 0;
-    for (i < error.len && i < task.MAX_ERROR_BYTES) {
-        output.error[i] = error.data[i];
-        i               = i + 1;
-    }
-    output.error_len = i;
+# as much of the last failure's detail as laurel's report holds
+fun copy_error(bridge: *Tasks, entry: *Entry, output: *task.Report) {
+    output.error_len = hedge_task.report_error(bridge.facility, entry.handle,
+        ?output.error[0], task.MAX_ERROR_BYTES);
+    if (output.error_len > task.MAX_ERROR_BYTES) { output.error_len = task.MAX_ERROR_BYTES; }
 }
 
 # hedge's report, less the runs this bridge refused, with the runs it cut off
@@ -405,7 +402,7 @@ fun report_task(context: ptr, handle: task.Handle, output: *task.Report) task.St
     output.running   = report.running;
     output.queued    = report.queued;
     output.published = report.published;
-    copy_error(output, ?report);
+    copy_error(bridge, entry, output);
     unlock(bridge);
     ret task.STATUS_OK;
 }

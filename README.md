@@ -64,7 +64,7 @@ fun main(argc: i64, argv: **u8) i64 {
   application's provider set.
 
 graft imports only the items hedge's `doc/HOSTING.md` names as the host
-contract (version 1.7). [`example/`](example) is a complete application served
+contract (version 4.0). [`example/`](example) is a complete application served
 this way.
 
 ## Build

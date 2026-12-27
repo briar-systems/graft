@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The configuration is read as the `hedge` binary reads it, through hedge's own reader. `include` works, it may be longer than 1 MB, and a reload gives back the memory it took.
+- **Breaking.** `host.CONFIG_ARENA_BYTES` is gone, and `Options.resolver` reads the included files as well. A program that made its own takes `hedge.config.file.resolver()` or gives an `include` as hedge's host contract 4.0 has it.
+- A signal has as many labels as laurel lets it, and an application as many metric series as `telemetry.metric_series` leaves room for. hedge no longer holds either to a number of its own.
+
 ## [0.12.0] - 2026-12-26
 
 ### Changed
