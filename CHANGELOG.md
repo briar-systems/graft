@@ -6,7 +6,7 @@
 
 ### Dependencies
 
-- Graft and its example pin fetch 0.9.1. It releases the I/O runtime when the Hedge task thread stops. Applications with their own fetch pin should update it to 0.9.1 too (#38).
+- Graft and its example pin fetch 0.9.2. It releases the I/O runtime when the Hedge task thread stops or fails to start. Applications with their own fetch pin should update it to 0.9.2 too (#38).
 
 ## [0.13.0] - 2026-12-26
 

@@ -85,7 +85,7 @@ pin = "d87fa232990220ab5e2e53bee523dcf8f2b30d1c"
 pin = "06c6205c680a0edf0b1515aef97b3260d2f4ac62"
 
 [dep.fetch]
-pin = "c4e050cee536d8a01fea6065ac4dbf2ddce485d9"
+pin = "0aaccb024891f7363a02722976eab3fb19b35259"
 
 [dep.deflate]
 pin = "4c6980e8d8fdf7db5cf7eb3f93eaa797d807530a"
