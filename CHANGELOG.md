@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-29
+
+### Dependencies
+
+- Graft and its example pin mach-fetch 0.9.5, which reaches a host with more than eight addresses (briar-systems/mach-fetch#62). Applications that pin mach-fetch must refresh their pin too.
+
 ## [0.13.2] - 2026-12-28
 
 ### Dependencies
